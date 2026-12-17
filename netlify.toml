@@ -2,3 +2,9 @@
   base = "vintage-time/client"
   command = "node ./node_modules/vite/bin/vite.js build"
   publish = "dist"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
