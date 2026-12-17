@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import Watch from "../models/Watch.js";
 import { protect, adminOnly } from "../middleware/authMiddleware.js";
 
@@ -6,10 +7,14 @@ const router = express.Router();
 
 router.get("/", async (req, res) => {
   try {
-    const { brand, search } = req.query;
+    const brand = typeof req.query.brand === "string" ? req.query.brand : "";
+    const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
     const filter = {};
     if (brand && brand !== "All") filter.brand = brand;
-    if (search) filter.name = { $regex: search, $options: "i" };
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.name = { $regex: escaped, $options: "i" };
+    }
 
     const watches = await Watch.find(filter).sort({ createdAt: -1 });
     res.json(watches);
@@ -20,6 +25,9 @@ router.get("/", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: "Watch not found" });
+    }
     const watch = await Watch.findById(req.params.id);
     if (!watch) return res.status(404).json({ message: "Watch not found" });
     res.json(watch);

@@ -6,11 +6,39 @@ import { API_URL, useStore } from "../context/StoreContext.jsx";
 export default function WatchDetails() {
   const { id } = useParams();
   const [watch, setWatch] = useState(null);
+  const [error, setError] = useState("");
   const { addToCart } = useStore();
 
   useEffect(() => {
-    axios.get(`${API_URL}/watches/${id}`).then((res) => setWatch(res.data));
+    let cancelled = false;
+    setWatch(null);
+    setError("");
+    axios
+      .get(`${API_URL}/watches/${id}`)
+      .then((res) => {
+        if (!cancelled) setWatch(res.data);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(
+          err.response?.status === 404
+            ? "This watch could not be found. It may have been sold or removed."
+            : "We couldn't load this watch. Please try again."
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
+
+  if (error) {
+    return (
+      <div className="container">
+        <p role="alert" style={{ marginBottom: "16px" }}>{error}</p>
+        <Link to="/" className="btn-outline">← Back to Catalog</Link>
+      </div>
+    );
+  }
 
   if (!watch) return <div className="container">Loading watch details...</div>;
 
