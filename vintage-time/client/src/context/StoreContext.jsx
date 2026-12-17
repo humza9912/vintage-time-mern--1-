@@ -3,7 +3,7 @@ import axios from "axios";
 
 const StoreContext = createContext();
 
-export const API_URL = "http://localhost:5000/api";
+export const API_URL = "/api";
 
 export const StoreProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
