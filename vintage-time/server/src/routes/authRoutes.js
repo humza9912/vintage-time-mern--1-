@@ -1,11 +1,12 @@
 import express from "express";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { getJwtSecret } from "../config/jwt.js";
 
 const router = express.Router();
 
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+  return jwt.sign({ id }, getJwtSecret(), { expiresIn: "7d" });
 };
 
 router.post("/register", async (req, res) => {
