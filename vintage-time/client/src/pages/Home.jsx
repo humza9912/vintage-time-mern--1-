@@ -19,7 +19,7 @@ export default function Home() {
         const { data } = await axios.get(`${API_URL}/watches`, {
           params: { brand: selectedBrand, search }
         });
-        setWatches(data);
+        setWatches(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error(err);
       }
